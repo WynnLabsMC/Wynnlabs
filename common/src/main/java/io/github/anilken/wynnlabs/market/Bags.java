@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.anilken.wynnlabs.core.Dirs;
 import io.github.anilken.wynnlabs.core.Profile;
+import io.github.anilken.wynnlabs.core.Saver;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -116,13 +117,11 @@ public final class Bags {
     private static void save() {
         dirty = false;
         savedAt = System.currentTimeMillis();
-        try {
+        Map<String, List<Vault.Stored>> copy = Vault.bags();   // a fresh map; each bag's list is never changed in place
+        Saver.mark(file(), () -> {
             JsonObject o = new JsonObject();
-            Vault.bags().forEach((k, v) -> o.add(k, Vault.savedPage(v)));
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), o.toString());
-        } catch (Exception e) {
-            System.out.println("[WynnLabs] could not save bags.json: " + e);
-        }
+            copy.forEach((k, v) -> o.add(k, Vault.savedPage(v)));
+            return o.toString();
+        });
     }
 }

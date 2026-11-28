@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.anilken.wynnlabs.core.Dirs;
+import io.github.anilken.wynnlabs.core.Saver;
 import io.github.anilken.wynnlabs.core.Settings;
 import io.github.anilken.wynnlabs.core.Workers;
 import io.github.anilken.wynnlabs.game.Wyn;
@@ -439,12 +440,8 @@ public final class WorldEvents {
         JsonObject o = new JsonObject();
         o.addProperty("world", world);
         o.add("starts", starts);
-        try {
-            Files.createDirectories(startsFile().getParent());
-            Files.writeString(startsFile(), o.toString(), StandardCharsets.UTF_8);
-        } catch (Throwable t) {
-            System.out.println("[WynnLabs] world event starts not saved: " + t);
-        }
+        String text = o.toString();
+        Saver.mark(startsFile(), () -> text);
     }
 
     private static void loadCache() {
