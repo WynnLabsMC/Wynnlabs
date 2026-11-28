@@ -43,17 +43,26 @@ public final class AutoAdvice {
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /**
-     * In the game, verdicts are worked out {@link #BUDGET_MS} a frame at most: a chest full of
-     * items used to decide every slot in the frame it opened (a second or two frozen); now the
-     * badges fill in over a few frames. Tests leave this off. A frame here is {@link #FRAME_NS}
-     * from the first verdict of a burst.
+     * In the game, the game thread never works a verdict out: a miss is handed to
+     * {@link #ADVISOR} and the verdict from before (or none) shows until it is done, a moment
+     * later. One piece of gear weighed against the build can take a quarter of a second, which
+     * used to freeze the frame it fell in. Tests leave this off and decide at once.
      */
     public static volatile boolean budgeted;
-    static final double BUDGET_MS = 5;
-    static final long FRAME_NS = 16_000_000L;
     private static final Cached PENDING = new Cached(0, 0, null, Double.NaN);
-    private static long burstStart;
-    private static double burstSpent;
+    /** The verdicts' own thread (its name starts with "wynnlabs-", so a box is judged on it directly). */
+    private static final String ADVISOR_NAME = "wynnlabs-advice";
+    private static final java.util.concurrent.ExecutorService ADVISOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor(io.github.anilken.wynnlabs.core.Workers.factory(ADVISOR_NAME, false));
+    /** Stacks handed to {@link #ADVISOR} and not done yet, so a stack drawn every frame is asked once. */
+    private static final java.util.Set<ItemStack> ASKED =
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /**
+     * Set on the game thread whenever a verdict was asked for and is still being worked out:
+     * a cache of drawing facts clears it, builds, and keeps what it built only briefly when set.
+     */
+    public static boolean pendingSeen;
 
     /**
      * {@link #decide}, remembered until something it depends on changes ({@link Stamp}: rules,
@@ -82,18 +91,23 @@ public final class AutoAdvice {
         if (c != null && now < c.until() && c.stamp() == stamp) {
             return c;
         }
-        boolean budget = budgeted && !MarketSlots.onWorker();     // the ranking thread keeps no frame
-        if (budget) {
-            long ns = System.nanoTime();
-            if (ns - burstStart > FRAME_NS) {
-                burstStart = ns;
-                burstSpent = 0;
+        String thread = Thread.currentThread().getName();
+        if (budgeted && !thread.equals(ADVISOR_NAME) && !MarketSlots.onWorker()) {
+            // the game thread: the verdict from before stays on show rather than blinking off;
+            // a stack never decided shows nothing until the advisor is done with it
+            if (ASKED.add(stack)) {
+                ADVISOR.execute(() -> {
+                    try {
+                        raw(stack);
+                    } catch (Throwable e) {
+                        io.github.anilken.wynnlabs.core.Perf.failedOnce("advice.worker", e);
+                    } finally {
+                        ASKED.remove(stack);
+                    }
+                });
             }
-            if (burstSpent >= BUDGET_MS) {
-                // over budget: the verdict from before stays on show (stale for a frame or two)
-                // rather than blinking off; a stack never decided shows nothing until its turn
-                return c != null ? c : PENDING;
-            }
+            pendingSeen = true;
+            return c != null ? c : PENDING;
         }
         long t = Perf.start();                  // a miss: /perf counts them as advice.decide
         double[] noted = GAIN.get();
@@ -110,9 +124,6 @@ public final class AutoAdvice {
             // a box still being judged: the stack's own verdict from before, else the last one
             // for a box of its kind, shown but not kept, so it is asked again next frame
             return c != null ? c : e == null ? PENDING : new Cached(0, 0, e, gain);
-        }
-        if (budget) {
-            burstSpent += (System.nanoTime() - t) / 1_000_000.0;
         }
         c = new Cached(now + 30_000 + (System.identityHashCode(stack) & 4095), stamp, e, gain);
         CACHE.put(stack, c);

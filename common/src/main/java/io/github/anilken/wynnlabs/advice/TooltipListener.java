@@ -75,6 +75,9 @@ public final class TooltipListener {
         return 5000 + (System.identityHashCode(stack) & 1023);
     }
 
+    /** Facts built while a verdict was still being worked out live this long (ms), so it shows soon after. */
+    private static final long PENDING_MS = 100;
+
     /** Nothing known yet: drawn plain until its turn comes. */
     private static final SlotFacts NO_FACTS = new SlotFacts(0, 0, 0, false, false, -1, 0, 0);
     private static long workWindow;
@@ -107,13 +110,14 @@ public final class TooltipListener {
         workedNow++;
         int rules = Stamp.now();
         int advice = Advice.version;
+        AutoAdvice.pendingSeen = false;
         long t0 = io.github.anilken.wynnlabs.core.Perf.start();
         boolean cannot = Settings.on("cannotWear") && cannotWear(stack);
         io.github.anilken.wynnlabs.core.Perf.end("slot.cannot", t0);
         long t1 = io.github.anilken.wynnlabs.core.Perf.start();
         int glow = glowOf(stack, inBag);
         io.github.anilken.wynnlabs.core.Perf.end("slot.glow", t1);
-        f = new SlotFacts(now + lifetime(stack), rules, advice, inBag, cannot, glow, stepOf(stack), stepColourOf(stack));
+        f = new SlotFacts(now + (AutoAdvice.pendingSeen ? PENDING_MS : lifetime(stack)), rules, advice, inBag, cannot, glow, stepOf(stack), stepColourOf(stack));
         SLOT_FACTS.put(stack, f);
         return f;
     }
@@ -280,7 +284,12 @@ public final class TooltipListener {
         }
         int rules = Stamp.now();
         int advice = Advice.version;
+        AutoAdvice.pendingSeen = false;
         f = buildBadge(stack, now + lifetime(stack), rules, advice);
+        if (AutoAdvice.pendingSeen) {
+            f = new BadgeFacts(now + PENDING_MS, f.rules(), f.advice(), f.word(), f.wordWidth(), f.wordScale(), f.colour(),
+                    f.where(), f.price(), f.priceWidth(), f.priceTop());   // its verdict is on the way: look again soon
+        }
         BADGE_FACTS.put(stack, f);
         return f;
     }
