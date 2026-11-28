@@ -62,8 +62,14 @@ public final class GuideLine {
     static final double LIFT = 0.08;
     /** Ticks between two looks at the target. */
     private static final int EVERY = 10;
-    /** Ticks between two route searches. */
+    /** Ticks between two route searches, ... */
     private static final int ROUTE_EVERY = 20;
+    /** ... made only once the player is this many blocks from where the last one started, ... */
+    private static final double MOVED = 4;
+    /** ... or this many ticks after it (newly loaded chunks, a door opened). */
+    private static final int STILL_EVERY = 100;
+    /** The dashes are laid again once the player is this far (flat, squared) from where they were last laid. */
+    private static final double TRACK_MOVED_SQ = 0.01;
     /** At most this many spots looked at in one round of route searches, ... */
     private static final int BUDGET = 150_000;
     /** ... at most this many for one candidate pin, so the nearest cannot use them all, ... */
@@ -168,6 +174,13 @@ public final class GuideLine {
     private static volatile int[] groundStart;
     /** The target the shown ground path was routed for (null: only the straight line so far). */
     private static volatile Target routed;
+    /** Where (feet spot) and when (tick) the last route search was asked for; null: none yet. */
+    private static int[] askedFrom;
+    private static int askedAt;
+    /** The ground path and the player's spot the dashes were last laid for (null: not laid). */
+    private static Path trackFor;
+    private static double trackX;
+    private static double trackZ;
     /** One thread for route searches; a new request replaces one still waiting. */
     private static final ThreadPoolExecutor ROUTER = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(1), Workers.factory("WynnLabs guide route", false),
@@ -256,9 +269,20 @@ public final class GuideLine {
         tick++;
         if (tick % 2 == 0) {
             try {
-                track = GuideTrack.buildTrack(mc, ground);
+                Path g = ground;
+                Player me = mc.player;
+                // the same path and the player where the dashes were laid: they still fit
+                boolean still = me != null && g == trackFor && track != null
+                        && sq(me.getX() - trackX) + sq(me.getZ() - trackZ) < TRACK_MOVED_SQ;
+                if (!still) {
+                    track = GuideTrack.buildTrack(mc, g);
+                    trackFor = g;
+                    trackX = me == null ? 0 : me.getX();
+                    trackZ = me == null ? 0 : me.getZ();
+                }
             } catch (Throwable e) {
                 track = null;
+                trackFor = null;
                 lastError = e.toString();
             }
         }
@@ -320,10 +344,12 @@ public final class GuideLine {
                 List<double[]> line = sample(sx + 0.5, sy, sz + 0.5, t.x(), t.z(), STEP, CAP, GroundProbe.heights(level));
                 ground = new Path(List.copyOf(line), line.get(line.size() - 1), line.size());
             }
-            if (changed || tick % ROUTE_EVERY == 0) {
+            if (changed || tick % ROUTE_EVERY == 0 && rerouteDue(askedFrom, askedAt, sx, sy, sz, tick)) {
                 if (changed) {
                     routed = null;
                 }
+                askedFrom = new int[] {sx, sy, sz};
+                askedAt = tick;
                 int gen = generation;
                 int pinsNow = all.hashCode();
                 ROUTER.execute(() -> route(level, cands, gen, pinsNow, sx, sy, sz, box));
@@ -334,6 +360,15 @@ public final class GuideLine {
             lastError = e.toString();
             System.out.println("[WynnLabs] guide line failed, off until restart: " + e);
         }
+    }
+
+    /**
+     * Whether the same pins are worth a new route search: none asked yet, the player {@link #MOVED}
+     * blocks from where the last one started, or {@link #STILL_EVERY} ticks since it.
+     */
+    static boolean rerouteDue(int[] from, int at, int sx, int sy, int sz, int now) {
+        return from == null || sq(from[0] - sx) + sq(from[1] - sy) + sq(from[2] - sz) >= MOVED * MOVED
+                || now - at >= STILL_EVERY;
     }
 
     /** /guide: the setting, the target, the mode and the last route search, to see why a route fails. */
