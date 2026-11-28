@@ -142,7 +142,7 @@ public final class NodeText {
                     }
                     row.append(Component.literal(p.text()).withStyle(p.style()));
                 }
-                row.append(ours(mc, resource + " " + m.group(2).strip(), m.group(2).strip()));
+                row.append(ours(mc, item(resource, m.group(2).strip()), m.group(2).strip()));
                 changed = true;
             } else {
                 for (Piece p : line) {
@@ -155,6 +155,21 @@ public final class NodeText {
             out.append(row);
         }
         return changed ? out : null;
+    }
+
+    /** A node's last word that its materials leave out: "Gylia Fish" gives "Gylia Meat", "Decay Roots" "Decay Grains". */
+    private static final String[] NODE_ONLY = {" Fish", " Roots", " Eel"};
+
+    /** The material a node's label offers: "Silver" and "Ingot" give "Silver Ingot", "Gylia Fish" and "Oil" "Gylia Oil". */
+    static String item(String resource, String word) {
+        String name = resource.strip();
+        for (String tail : NODE_ONLY) {
+            if (name.length() > tail.length() && name.endsWith(tail)) {
+                name = name.substring(0, name.length() - tail.length());
+                break;
+            }
+        }
+        return name + " " + word;
     }
 
     /** The item's picture, its short name and its price per tier: "[icon] Ingot T1 53E T2 2EB T3 17EB". */
