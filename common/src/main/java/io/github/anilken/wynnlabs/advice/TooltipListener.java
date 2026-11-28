@@ -66,9 +66,13 @@ public final class TooltipListener {
     private static final java.util.WeakHashMap<net.minecraft.world.item.ItemStack, BadgeFacts> BADGE_FACTS = new java.util.WeakHashMap<>();
     private static final int[][] OUTLINE = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
-    /** How long a stack's drawing facts live: 500 ms plus up to 250 ms, different per stack. */
+    /**
+     * How long a stack's drawing facts live: 5 s plus up to 1 s, different per stack. A change of
+     * rules, prices, advice or what you carry rebuilds them at once ({@link Stamp}); this only
+     * catches the rest (a quest done), without working the whole menu out again every half second.
+     */
     private static long lifetime(Object stack) {
-        return 500 + (System.identityHashCode(stack) & 255);
+        return 5000 + (System.identityHashCode(stack) & 1023);
     }
 
     /** Nothing known yet: drawn plain until its turn comes. */
