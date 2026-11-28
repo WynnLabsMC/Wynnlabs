@@ -15,4 +15,11 @@ class NodeTextTest {
         assertEquals("Molten Meat", NodeText.item("Molten Eel", "Meat"));
         assertEquals("Starfish Oil", NodeText.item("Starfish", "Oil"));
     }
+
+    @Test
+    void aNodeOverYourLevelStillNamesItsMaterials() {
+        assertEquals(java.util.List.of("String", "Grains"), NodeText.materials("Decay Roots §c✖ Farming Lv. Min: §f70 Equipped Tool: Scythe"));
+        assertEquals(java.util.List.of("Oil", "Meat"), NodeText.materials("Gylia Fish Fishing Lv. Min: 100"));
+        assertEquals(java.util.List.of(), NodeText.materials("Dark Forest Village"));
+    }
 }

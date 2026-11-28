@@ -154,7 +154,36 @@ public final class NodeText {
             }
             out.append(row);
         }
+        if (!changed) {
+            // your level is under the node's: the game shows no click lines, so the materials and
+            // their prices go under the label as lines of their own
+            StringBuilder all = new StringBuilder();
+            for (List<Piece> line : lines) {
+                line.forEach(p -> all.append(p.text()).append(' '));
+            }
+            List<String> words = materials(all.toString());
+            for (String w : words) {
+                out.append("\n").append(ours(mc, item(resource, w), w));
+                changed = true;
+            }
+        }
         return changed ? out : null;
+    }
+
+    private static final Pattern PROFESSION = Pattern.compile("(Mining|Farming|Fishing|Woodcutting) Lv");
+
+    /** The two materials a node of the profession its label names gives ("Farming Lv. Min: 70"): none when it names none. */
+    static List<String> materials(String label) {
+        Matcher m = PROFESSION.matcher(label.replaceAll("§.", ""));
+        if (!m.find()) {
+            return List.of();
+        }
+        return switch (m.group(1)) {
+            case "Mining" -> List.of("Ingot", "Gem");
+            case "Farming" -> List.of("String", "Grains");
+            case "Fishing" -> List.of("Oil", "Meat");
+            default -> List.of("Plank", "Paper");
+        };
     }
 
     /** A node's last word that its materials leave out: "Gylia Fish" gives "Gylia Meat", "Decay Roots" "Decay Grains". */
