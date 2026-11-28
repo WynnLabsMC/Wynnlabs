@@ -155,7 +155,18 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
             Poi p = shown.get(i);
             float x = MapRenderer.getRenderX(p, mapCenterX, centerX, zoomRenderScale);
             float z = MapRenderer.getRenderZ(p, mapCenterZ, centerZ, zoomRenderScale);
-            p.renderAt(g, x, z, hovered == p, scale, zoomRenderScale, zoomLevel, true);
+            float s = p instanceof TerritoryPoi t ? tagScale(t) : 1f;
+            if (s >= 1f) {
+                p.renderAt(g, x, z, hovered == p, scale, zoomRenderScale, zoomLevel, true);
+                continue;
+            }
+            // zoomed out: the tag shrinks to fit its territory instead of running over the next
+            // ones; drawn at a smaller size with the zoom made larger by as much, so the box stays
+            g.pose().pushMatrix();
+            g.pose().translate(x, z);
+            g.pose().scale(s, s);
+            p.renderAt(g, 0, 0, hovered == p, scale, zoomRenderScale / s, zoomLevel, true);
+            g.pose().popMatrix();
         }
         // flowing dots over the boxes: two on each route, from the farther territory to the nearer
         double t = (System.currentTimeMillis() % 6000L) / 6000.0;   // a route crossed in six seconds
@@ -199,6 +210,24 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
         hqDistFor = panel.guild;
         hqDistAt = now;
         return hqDist;
+    }
+
+    /** Tags are never drawn smaller than this, however far out the map is. */
+    private static final float MIN_TAG = 0.4f;
+
+    /** How much a territory's guild tag shrinks to fit inside its box at this zoom (1: no shrinking). */
+    private float tagScale(TerritoryPoi t) {
+        TerritoryProfile prof = t.getTerritoryProfile();
+        if (prof == null) {
+            return 1f;
+        }
+        String tag = t.getTerritoryInfo() != null && t.getTerritoryInfo().getGuildPrefix() != null
+                ? t.getTerritoryInfo().getGuildPrefix() : prof.getGuildPrefix();
+        if (tag == null || tag.isEmpty()) {
+            return 1f;
+        }
+        float box = Math.abs(prof.getEndX() - prof.getStartX()) * zoomRenderScale;
+        return GuildMapLook.fit(box, net.minecraft.client.Minecraft.getInstance().font.width(tag), MIN_TAG);
     }
 
     /** Held times and produce under the tags, and the picked guild's territories outlined. */

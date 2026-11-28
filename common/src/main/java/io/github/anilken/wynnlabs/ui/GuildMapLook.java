@@ -20,6 +20,17 @@ public final class GuildMapLook {
 
     private GuildMapLook() {}
 
+    /**
+     * The scale that fits a text {@code text} pixels wide into a box {@code box} pixels wide with
+     * a pixel to spare on each side: 1 when it fits as it is, never under {@code min}.
+     */
+    public static float fit(float box, int text, float min) {
+        if (text <= 0 || text + 2 <= box) {
+            return 1f;
+        }
+        return Math.max(min, Math.min(1f, (box - 2) / text));
+    }
+
     /** One resource of a territory: what it stores (of its cap) and makes an hour. */
     public record Res(String key, int colour, int stored, int cap, int perHour) {}
 
