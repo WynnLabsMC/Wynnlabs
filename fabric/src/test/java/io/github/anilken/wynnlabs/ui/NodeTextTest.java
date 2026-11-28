@@ -14,6 +14,7 @@ class NodeTextTest {
         assertEquals("Decay Grains", NodeText.item("Decay Roots", "Grains"));
         assertEquals("Molten Meat", NodeText.item("Molten Eel", "Meat"));
         assertEquals("Starfish Oil", NodeText.item("Starfish", "Oil"));
+        assertEquals("Dernic Paper", NodeText.item("Dernic Tree", "Paper"));
     }
 
     @Test

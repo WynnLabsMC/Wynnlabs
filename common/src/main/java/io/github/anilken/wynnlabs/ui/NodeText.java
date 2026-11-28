@@ -186,19 +186,15 @@ public final class NodeText {
         };
     }
 
-    /** A node's last word that its materials leave out: "Gylia Fish" gives "Gylia Meat", "Decay Roots" "Decay Grains". */
-    private static final String[] NODE_ONLY = {" Fish", " Roots", " Eel"};
-
-    /** The material a node's label offers: "Silver" and "Ingot" give "Silver Ingot", "Gylia Fish" and "Oil" "Gylia Oil". */
+    /**
+     * The material a node's label offers: every material is its resource's one-word name and
+     * the kind ("Silver Ingot", "Gylia Oil"), while a node may add a word of its own ("Gylia
+     * Fish", "Decay Roots", "Molten Eel"), so only the node's first word is kept.
+     */
     static String item(String resource, String word) {
         String name = resource.strip();
-        for (String tail : NODE_ONLY) {
-            if (name.length() > tail.length() && name.endsWith(tail)) {
-                name = name.substring(0, name.length() - tail.length());
-                break;
-            }
-        }
-        return name + " " + word;
+        int space = name.indexOf(' ');
+        return (space > 0 ? name.substring(0, space) : name) + " " + word;
     }
 
     /** The item's picture, its short name and its price per tier: "[icon] Ingot T1 53E T2 2EB T3 17EB". */
