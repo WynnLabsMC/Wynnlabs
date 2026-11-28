@@ -142,7 +142,7 @@ public final class NodeText {
                     }
                     row.append(Component.literal(p.text()).withStyle(p.style()));
                 }
-                row.append(ours(mc, resource + " " + m.group(2).strip(), m.group(2).strip()));
+                row.append(ours(mc, item(resource, m.group(2).strip()), m.group(2).strip()));
                 changed = true;
             } else {
                 for (Piece p : line) {
@@ -154,7 +154,47 @@ public final class NodeText {
             }
             out.append(row);
         }
+        if (!changed) {
+            // your level is under the node's: the game shows no click lines, so the materials and
+            // their prices go under the label as lines of their own
+            StringBuilder all = new StringBuilder();
+            for (List<Piece> line : lines) {
+                line.forEach(p -> all.append(p.text()).append(' '));
+            }
+            List<String> words = materials(all.toString());
+            for (String w : words) {
+                out.append("\n").append(ours(mc, item(resource, w), w));
+                changed = true;
+            }
+        }
         return changed ? out : null;
+    }
+
+    private static final Pattern PROFESSION = Pattern.compile("(Mining|Farming|Fishing|Woodcutting) Lv");
+
+    /** The two materials a node of the profession its label names gives ("Farming Lv. Min: 70"): none when it names none. */
+    static List<String> materials(String label) {
+        Matcher m = PROFESSION.matcher(label.replaceAll("§.", ""));
+        if (!m.find()) {
+            return List.of();
+        }
+        return switch (m.group(1)) {
+            case "Mining" -> List.of("Ingot", "Gem");
+            case "Farming" -> List.of("String", "Grains");
+            case "Fishing" -> List.of("Oil", "Meat");
+            default -> List.of("Plank", "Paper");
+        };
+    }
+
+    /**
+     * The material a node's label offers: every material is its resource's one-word name and
+     * the kind ("Silver Ingot", "Gylia Oil"), while a node may add a word of its own ("Gylia
+     * Fish", "Decay Roots", "Molten Eel"), so only the node's first word is kept.
+     */
+    static String item(String resource, String word) {
+        String name = resource.strip();
+        int space = name.indexOf(' ');
+        return (space > 0 ? name.substring(0, space) : name) + " " + word;
     }
 
     /** The item's picture, its short name and its price per tier: "[icon] Ingot T1 53E T2 2EB T3 17EB". */
