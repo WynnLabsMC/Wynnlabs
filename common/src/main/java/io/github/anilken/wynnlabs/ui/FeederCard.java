@@ -24,7 +24,6 @@ final class FeederCard {
     /** The narrowest the card reads at (the stat names, a short bar, the numbers). */
     static final int MIN_W = 120;
     private static final int BAR_H = 3;
-    private static final int STAT_CAP = 115;
     private static final int NAME_COL = 46;
 
     private FeederCard() {}
@@ -93,17 +92,18 @@ final class FeederCard {
         int numW = Type.MICRO.width(font, "115/115/115");
         int bx = x + NAME_COL;
         int bw = w - NAME_COL - numW - Theme.SP_2;
+        int cap = MountsCard.barScale(now, after);
         for (MountStat s : MountStat.values()) {
             int i = s.ordinal();
             Type.MICRO.draw(g, font, Type.MICRO.fit(font, s.display(), NAME_COL - Theme.SP_1), x, y, Theme.INK);
             int by = Type.MICRO.onCaps(y, BAR_H);
-            int track = Math.max(1, bw * now.max(i) / STAT_CAP);
+            int track = Math.max(1, bw * now.max(i) / cap);
             g.fill(bx, by, bx + track, by + BAR_H, 0x229A855C);
-            int lim = bw * now.limit(i) / STAT_CAP;
-            int gain = bw * after.limit(i) / STAT_CAP;
+            int lim = bw * now.limit(i) / cap;
+            int gain = bw * after.limit(i) / cap;
             g.fill(bx + lim, by, bx + gain, by + BAR_H, 0xFF6BAE5C);
             g.fill(bx, by, bx + lim, by + BAR_H, 0xFFB89A64);
-            g.fill(bx, by, bx + bw * now.level(i) / STAT_CAP, by + BAR_H, Theme.INK_2);
+            g.fill(bx, by, bx + bw * now.level(i) / cap, by + BAR_H, Theme.INK_2);
             boolean up = after.limit(i) > now.limit(i);
             String nums = now.level(i) + "/" + after.limit(i) + "/" + now.max(i);
             Type.MICRO.drawRight(g, font, nums, x + w, y, up ? Theme.GOOD : Theme.PRICE);

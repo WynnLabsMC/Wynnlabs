@@ -183,4 +183,11 @@ class MountsModelTest {
         assertEquals("~620–700", MountsText.range(new Range(620, 700)));
         assertEquals("~700", MountsText.range(Range.of(700)));
     }
+
+    @Test
+    void statBarsStretchToAMountPastTheUsualCap() {
+        assertEquals(115, MountsCard.barScale(MountStats.uniform(50, 80, 100), MountStats.uniform(50, 80, 100)));
+        assertEquals(160, MountsCard.barScale(MountStats.uniform(76, 160, 160), MountStats.uniform(76, 160, 160)));
+        assertEquals(170, MountsCard.barScale(MountStats.uniform(76, 160, 160), MountStats.uniform(76, 170, 160)));
+    }
 }

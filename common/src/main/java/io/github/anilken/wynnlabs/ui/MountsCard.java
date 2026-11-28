@@ -28,7 +28,7 @@ final class MountsCard {
     private static final int ICON = 16;
     private static final int NAME_COL = 72;      // the stat names' column (Acceleration fits)
     private static final int BAR_H = 4;
-    /** The stats' bars measure against this (the highest a stat goes). */
+    /** The stats' bars measure against at least this, so ordinary mounts share one scale. */
     private static final int STAT_CAP = 115;
 
     private final MountsTab tab;
@@ -353,6 +353,19 @@ final class MountsCard {
         return null;
     }
 
+    /**
+     * What a full stat bar stands for: {@link #STAT_CAP}, or the mount's highest level, limit (queue
+     * included) or max when one goes past it, so no bar runs into the numbers beside it.
+     */
+    static int barScale(MountStats now, MountStats after) {
+        int cap = STAT_CAP;
+        for (MountStat s : MountStat.values()) {
+            int i = s.ordinal();
+            cap = Math.max(cap, Math.max(Math.max(now.level(i), now.max(i)), Math.max(now.limit(i), after.limit(i))));
+        }
+        return cap;
+    }
+
     /** The eight stats: name, a bar as long as the stat's max (level dark, limit tan, the queue's gain green), the numbers. */
     private int stats(GuiGraphics g, int x, int y, int w, Mount m, int mx, int my) {
         int cy = head(g, x, y, w, L.t("wynnlabs.mounts.stats"), null);
@@ -361,17 +374,18 @@ final class MountsCard {
         int numW = Type.NUMBER.width(font(), "115 / 115 / 115");
         int bx = x + NAME_COL + Theme.SP_3;
         int bw = w - NAME_COL - Theme.SP_3 - numW - Theme.SP_5;
+        int cap = barScale(now, after);
         for (MountStat s : MountStat.values()) {
             int i = s.ordinal();
             Type.BODY.draw(g, font(), s.display(), x, cy, Theme.INK);
             int by = Type.BODY.onCaps(cy, BAR_H);
-            int track = Math.max(1, bw * now.max(i) / STAT_CAP);
+            int track = Math.max(1, bw * now.max(i) / cap);
             g.fill(bx, by, bx + track, by + BAR_H, 0x229A855C);
             Kit.hair(g, bx, by, track, 1, 0x809A855C);
             Kit.hair(g, bx, by + BAR_H - 1, track, 1, 0x809A855C);
-            int lim = bw * now.limit(i) / STAT_CAP;
-            int gain = bw * after.limit(i) / STAT_CAP;
-            int lvl = bw * now.level(i) / STAT_CAP;
+            int lim = bw * now.limit(i) / cap;
+            int gain = bw * after.limit(i) / cap;
+            int lvl = bw * now.level(i) / cap;
             g.fill(bx + lim, by, bx + gain, by + BAR_H, 0xFF6BAE5C);
             g.fill(bx, by, bx + lim, by + BAR_H, 0xFFB89A64);
             g.fill(bx, by, bx + lvl, by + BAR_H, Theme.INK_2);
