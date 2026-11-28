@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "wynnlabs-preview",
   "version": "1",
-  "name": "Wynn Labs preview",
+  "name": "Wynnlabs preview",
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [

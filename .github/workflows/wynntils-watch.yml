@@ -81,7 +81,7 @@ jobs:
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [ "$OUTCOME" = "success" ]; then
             title="Wynntils $TAG: builds"
-            body="Wynn Labs compiles and its quick tests pass against Wynntils $TAG.
+            body="Wynnlabs compiles and its quick tests pass against Wynntils $TAG.
 
           Calls made by name (reflection) are not checked by the compiler: look through [the changes since $OURS]($compare) for renamed or moved gear, lootrun, quest and container members, and try the jar in game.
 
@@ -89,7 +89,7 @@ jobs:
           else
             title="Wynntils $TAG: does not build"
             errors=$(grep -E 'error:|FAILED' build.log | head -40)
-            body="Wynn Labs does not compile, or its quick tests fail, against Wynntils $TAG. Players on $TAG may lose features (the mod turns them off and says so in chat).
+            body="Wynnlabs does not compile, or its quick tests fail, against Wynntils $TAG. Players on $TAG may lose features (the mod turns them off and says so in chat).
 
           \`\`\`
           $errors

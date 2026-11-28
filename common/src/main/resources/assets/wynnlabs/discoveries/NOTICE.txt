@@ -8,8 +8,8 @@ page. The wiki's text is licensed under Creative Commons Attribution-NonCommerci
 The English steps were extracted with tools/discoveries/fetch.py and shortened or reworded by hand
 where a page's layout did not cut into clear steps. tr.json is a Turkish translation of en.json.
 Both files are adaptations of the wiki's text and are shared under the same licence,
-CC BY-NC-SA 3.0. They are not covered by Wynn Labs' LGPL-3.0 licence, and they may not be used
-commercially: if Wynn Labs is ever sold or bundled commercially, these files must be removed.
+CC BY-NC-SA 3.0. They are not covered by Wynnlabs' LGPL-3.0 licence, and they may not be used
+commercially: if Wynnlabs is ever sold or bundled commercially, these files must be removed.
 
-Wynncraft and its content belong to their owners. Wynn Labs is not affiliated with Wynncraft or
+Wynncraft and its content belong to their owners. Wynnlabs is not affiliated with Wynncraft or
 the Wynncraft Wiki.
