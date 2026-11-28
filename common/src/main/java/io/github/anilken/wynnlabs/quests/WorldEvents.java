@@ -234,14 +234,19 @@ public final class WorldEvents {
             if (!(e instanceof net.minecraft.world.entity.Display.TextDisplay t)) {
                 continue;
             }
-            String text = io.github.anilken.wynnlabs.game.ItemJson.clean(t.getText().getString());
+            // only labels at an event are read: a town's hundreds of others cost a distance check each
+            Event near = nearest(events, e.getX(), e.getZ());
+            if (near == null) {
+                continue;
+            }
+            String raw = t.getText().getString();
+            if (!raw.contains("Starts")) {          // before the clean-up, which may join "Starts" and "in" differently
+                continue;
+            }
+            String text = io.github.anilken.wynnlabs.game.ItemJson.clean(raw);
             for (String line : text.split("\n")) {
                 Matcher m = LABEL.matcher(line.strip());
-                if (!m.matches()) {
-                    continue;
-                }
-                Event near = nearest(events, e.getX(), e.getZ());
-                if (near != null) {
+                if (m.matches()) {
                     exact(near.name(), now + seconds(m.group(1), m.group(2), m.group(3)) * 1000);
                 }
             }
