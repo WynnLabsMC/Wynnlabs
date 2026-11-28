@@ -49,7 +49,7 @@ public final class AutoAdvice {
      * from the first verdict of a burst.
      */
     public static volatile boolean budgeted;
-    static final double BUDGET_MS = 5;
+    static final double BUDGET_MS = 2;
     static final long FRAME_NS = 16_000_000L;
     private static final Cached PENDING = new Cached(0, 0, null, Double.NaN);
     private static long burstStart;
