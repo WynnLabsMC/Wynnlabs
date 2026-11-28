@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The guide line's ground points, air arc and fade near the player. */
@@ -165,6 +166,16 @@ class GuideLineTest {
         assertEquals(8, out.get(1)[0], E);
         assertEquals(4, GuideLine.upTo(pts, new double[] {0, 64, 0}, 100).size());
         assertTrue(GuideLine.upTo(pts, new double[] {0, 64, 0}, 1).isEmpty());
+    }
+
+    @Test
+    void aPlayerStandingStillIsNotReroutedEverySecond() {
+        int[] from = {100, 64, 200};
+        assertTrue(GuideLine.rerouteDue(null, 0, 100, 64, 200, 20));
+        assertFalse(GuideLine.rerouteDue(from, 20, 100, 64, 200, 40));
+        assertFalse(GuideLine.rerouteDue(from, 20, 102, 64, 201, 60));
+        assertTrue(GuideLine.rerouteDue(from, 20, 104, 64, 200, 40));
+        assertTrue(GuideLine.rerouteDue(from, 20, 100, 64, 200, 120));
     }
 
 }
