@@ -223,6 +223,19 @@ public final class Startup {
                 client.setScreen(new RoadmapScreen());
             }
         });
+        // crowd mode on or off with a key of its own (unbound until the player picks one in Controls;
+        // Shift with the menu key does the same)
+        var crowdKey = platform.registerKey(
+                new net.minecraft.client.KeyMapping("key.wynnlabs.crowd",
+                        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
+                        com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue(), category));
+        platform.onEndTick(client -> {
+            while (crowdKey.consumeClick()) {
+                if (client.player != null && client.screen == null) {
+                    io.github.anilken.wynnlabs.ui.CrowdMode.flip(client);
+                }
+            }
+        });
         // the key under Esc opens the search tab, or the tab on the item under the mouse
         io.github.anilken.wynnlabs.ui.SearchKey.register(platform, category);
         // T over a gear box in a container: the box contents window over it
