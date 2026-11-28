@@ -2348,7 +2348,7 @@
   "wynnlabs.shots.saved": "%s menü ekran görüntüsü şu klasöre kaydedildi:",
   "wynnlabs.shots.stopped": "Ekran görüntüleri durdu; menü ve dil eski haline döndü. Kaydedilen: %s",
   "wynnlabs.shots.failed": "Ekran görüntüleri bir hatayla durdu (%s). Menü ve dil eski haline döndü.",
-  "key.wynnlabs.search": "Item ara (ya da fareyle üstündekini)",
+  "key.wynnlabs.search": "Item ara",
   "key.wynnlabs.uses": "Item kaynakları ve kullanımları",
   "wynnlabs.screen.tab_search": "Ara",
   "wynnlabs.setting.sourceHint": "Tooltip'te: nereden alınır",
