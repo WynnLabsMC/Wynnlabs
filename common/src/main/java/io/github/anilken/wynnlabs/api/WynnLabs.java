@@ -177,7 +177,7 @@ public final class WynnLabs {
                     return;
                 }
                 if (!Settings.on("apiWrite")) {
-                    send(ex, 403, error("writing is switched off: turn on 'AI may write advice and rules' in the Wynn Labs menu (Y)"
+                    send(ex, 403, error("writing is switched off: turn on 'AI may write advice and rules' in the Wynnlabs menu (Y)"
                             + " (AI assistant tab)"));
                     return;
                 }
@@ -202,7 +202,7 @@ public final class WynnLabs {
                     return;
                 }
                 if (!Settings.on("apiWrite")) {
-                    send(ex, 403, error("writing is switched off: turn on 'AI may write advice and rules' in the Wynn Labs menu (Y)"
+                    send(ex, 403, error("writing is switched off: turn on 'AI may write advice and rules' in the Wynnlabs menu (Y)"
                             + " (AI assistant tab)"));
                     return;
                 }
@@ -225,7 +225,7 @@ public final class WynnLabs {
                     return;
                 }
                 if (!Settings.on("apiWrite")) {
-                    send(ex, 403, error("writing is switched off: turn on 'AI may write advice and rules' in the Wynn Labs menu (Y)"
+                    send(ex, 403, error("writing is switched off: turn on 'AI may write advice and rules' in the Wynnlabs menu (Y)"
                             + " (AI assistant tab)"));
                     return;
                 }
@@ -271,7 +271,7 @@ public final class WynnLabs {
                         int x = in.get("x").getAsInt();
                         int y = in.has("y") ? in.get("y").getAsInt() : 64;
                         int z = in.get("z").getAsInt();
-                        String label = in.has("label") ? in.get("label").getAsString() : "Wynn Labs";
+                        String label = in.has("label") ? in.get("label").getAsString() : "Wynnlabs";
                         boolean lasting = in.has("keep") && in.get("keep").getAsBoolean();
                         out = onGameThread(() -> {
                             JsonObject o = new JsonObject();
@@ -536,7 +536,7 @@ public final class WynnLabs {
 
     private static JsonObject index() {
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Wynn Labs local API (read-only)");
+        o.addProperty("name", "Wynnlabs local API (read-only)");
         JsonArray eps = new JsonArray();
         for (AiLink.Endpoint e : AiLink.ENDPOINTS) {
             eps.add(e.path() + " - " + e.en());

@@ -1,12 +1,12 @@
 ---
 name: wynnlabs
-description: Wynncraft progression assistant. Reads the player's live game state from the Wynn Labs mod (inventory, equipped gear, skill points, ability tree, quest book, bank, prices) and answers what to equip, sell, identify or keep, where to put skill points, which ability to take, which quest to do next and where to level. Use when the player asks things like "look at my inventory", "what should I wear", "how's my build", "where do my skill points go", "what quest is next", "what should I sell", or "how do I progress". The game must be running with Wynn Labs and its local API turned on.
+description: Wynncraft progression assistant. Reads the player's live game state from the Wynnlabs mod (inventory, equipped gear, skill points, ability tree, quest book, bank, prices) and answers what to equip, sell, identify or keep, where to put skill points, which ability to take, which quest to do next and where to level. Use when the player asks things like "look at my inventory", "what should I wear", "how's my build", "where do my skill points go", "what quest is next", "what should I sell", or "how do I progress". The game must be running with Wynnlabs and its local API turned on.
 ---
 
-# Wynn Labs assistant
+# Wynnlabs assistant
 
-The Wynn Labs mod serves the player's own game state as JSON on their computer. The address
-is shown in the game: Wynn Labs menu (key Y) → AI assistant tab (default `http://127.0.0.1:47591/`).
+The Wynnlabs mod serves the player's own game state as JSON on their computer. The address
+is shown in the game: Wynnlabs menu (key Y) → AI assistant tab (default `http://127.0.0.1:47591/`).
 It only answers from this computer.
 
 **Answer in the player's language.** Be short and concrete: "Take off X, equip Y from your inventory,
@@ -84,12 +84,12 @@ and explain or disagree when you have a reason.
 5. Quests: `/quests` gives status and requirements. Prefer quests the player out-levels a little.
 6. Secret discoveries: `/discoveries` lists them with `done`, `minLevel`, `distance` and whether each
    requirement is met (`null` when the mod cannot tell). Suggest near ones within the player's level
-   whose requirements are met; the step-by-step guide is in the Wynn Labs menu (key Y)'s Secret Discoveries tab.
+   whose requirements are met; the step-by-step guide is in the Wynnlabs menu (key Y)'s Secret Discoveries tab.
 
 ## Writing (only when the player turns it on)
 
 Writing needs two things:
-- the switch "AI may write advice and rules" (Wynn Labs menu (key Y) → AI assistant);
+- the switch "AI may write advice and rules" (Wynnlabs menu (key Y) → AI assistant);
 - the header `X-Wynninv: 1`.
 
 Without either, the API answers 403 and says which one is missing.
@@ -116,7 +116,7 @@ coordinates from `/quests` (`startsAt`, `nextTask`) or the wiki, never guess the
   Wynntils clears the waypoints for a new compass target. It goes when the player removes it on
   the map, on a line `clear keep`, or when the game is closed (every pin the mod placed, waiting
   checkpoints included, is gone at the next start). A plain `clear` leaves lasting pins alone.
-- The same through HTTP, with the write switch on (Wynn Labs menu (key Y) → AI assistant) and the header
+- The same through HTTP, with the write switch on (Wynnlabs menu (key Y) → AI assistant) and the header
   `X-Wynninv: 1`: `POST /compass` with `{"x":..,"y":..,"z":..,"label":".."}` (add `"keep":true` for a
   lasting pin) or `{"points":[{"x":..,"y":..,"z":..,"label":".."}]}` for checkpoints in order;
   `DELETE /compass` removes the checkpoints, `DELETE /compass?keep=1` the lasting pins.

@@ -72,7 +72,7 @@ jobs:
           modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ env.MODRINTH_TOKEN }}
           files: ${{ steps.get.outputs.jar }}
-          name: Wynn Labs ${{ inputs.tag }} (${{ matrix.label }})
+          name: Wynnlabs ${{ inputs.tag }} (${{ matrix.label }})
           version: ${{ inputs.tag }}
           version-type: release
           changelog-file: notes/release-notes.md
@@ -90,7 +90,7 @@ jobs:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           files: ${{ steps.get.outputs.jar }}
-          name: Wynn Labs ${{ inputs.tag }} (${{ matrix.label }})
+          name: Wynnlabs ${{ inputs.tag }} (${{ matrix.label }})
           version: ${{ inputs.tag }}
           version-type: release
           changelog-file: notes/release-notes.md

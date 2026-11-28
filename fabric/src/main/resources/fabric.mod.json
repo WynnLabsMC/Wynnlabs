@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "wynnlabs",
   "version": "${version}",
-  "name": "Wynn Labs",
+  "name": "Wynnlabs",
   "description": "An in-game assistant for Wynncraft: what to wear, sell or identify, upgrades for your level, quest guides with waypoints, a searchable bank index and live Trade Market prices. Read-only: it never acts for you. Needs Wynntils.",
   "authors": [
     "anilken"

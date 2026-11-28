@@ -180,7 +180,7 @@ jobs:
           gh release create "$TAG" dist/*.jar \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Wynn Labs $TAG" \
+            --title "Wynnlabs $TAG" \
             --notes-file notes/release-notes.md
 
   publish:
@@ -232,7 +232,7 @@ jobs:
           modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ env.MODRINTH_TOKEN }}
           files: dist/wynnlabs-${{ matrix.loader }}-${{ needs.version.outputs.version }}.jar
-          name: Wynn Labs ${{ needs.version.outputs.tag }} (${{ matrix.label }})
+          name: Wynnlabs ${{ needs.version.outputs.tag }} (${{ matrix.label }})
           version: ${{ needs.version.outputs.tag }}
           version-type: release
           changelog-file: notes/release-notes.md
@@ -257,7 +257,7 @@ jobs:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           files: dist/wynnlabs-${{ matrix.loader }}-${{ needs.version.outputs.version }}.jar
-          name: Wynn Labs ${{ needs.version.outputs.tag }} (${{ matrix.label }})
+          name: Wynnlabs ${{ needs.version.outputs.tag }} (${{ matrix.label }})
           version: ${{ needs.version.outputs.tag }}
           version-type: release
           changelog-file: notes/release-notes.md

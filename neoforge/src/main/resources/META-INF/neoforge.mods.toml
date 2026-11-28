@@ -6,7 +6,7 @@ issueTrackerURL = "https://github.com/WynnLabsMC/Wynnlabs/issues"
 [[mods]]
 modId = "wynnlabs"
 version = "${version}"
-displayName = "Wynn Labs"
+displayName = "Wynnlabs"
 authors = "anilken"
 displayURL = "https://github.com/WynnLabsMC/Wynnlabs"
 logoFile = "assets/wynnlabs/icon.png"
