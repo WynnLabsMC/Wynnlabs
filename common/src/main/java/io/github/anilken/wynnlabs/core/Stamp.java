@@ -36,7 +36,7 @@ public final class Stamp {
     public static volatile int bag;
 
     /**
-     * {@link Prices#version} as the game sees it, taken every 5 seconds: prices arrive one item at a
+     * {@link Prices#version} as the game sees it, taken once a second: prices arrive one item at a
      * time (a box asks for all it can hold), and each used to throw every cached verdict away, so
      * a chest of boxes was judged again and again while they came in.
      */
@@ -58,7 +58,7 @@ public final class Stamp {
      */
     public static void onTick(Minecraft mc) {
         language = L.code().hashCode();
-        if (++tick % 100 == 0) {
+        if (++tick % 20 == 0) {
             prices = Prices.version;
         }
         if (mc.player == null) {
