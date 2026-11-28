@@ -6,6 +6,7 @@ import io.github.anilken.wynnlabs.core.Dirs;
 import io.github.anilken.wynnlabs.core.L;
 import io.github.anilken.wynnlabs.core.Profile;
 import io.github.anilken.wynnlabs.core.Rules;
+import io.github.anilken.wynnlabs.core.Saver;
 import io.github.anilken.wynnlabs.core.Settings;
 import io.github.anilken.wynnlabs.game.GameState;
 import io.github.anilken.wynnlabs.game.ItemJson;
@@ -295,8 +296,8 @@ public final class Today {
         }
         lastSig = sig;
         lastWrite = now;
-        Files.createDirectories(file(d.character()).getParent());
-        Files.writeString(file(d.character()), o.toString());
+        String text = o.toString();
+        Saver.mark(file(d.character()), () -> text);
     }
 
     private static String lastSig = "";

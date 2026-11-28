@@ -12,6 +12,7 @@ import io.github.anilken.wynnlabs.build.Damage;
 import io.github.anilken.wynnlabs.core.Dirs;
 import io.github.anilken.wynnlabs.core.L;
 import io.github.anilken.wynnlabs.core.Profile;
+import io.github.anilken.wynnlabs.core.Saver;
 import io.github.anilken.wynnlabs.game.GameState;
 import io.github.anilken.wynnlabs.game.ItemJson;
 import io.github.anilken.wynnlabs.game.Wyn;
@@ -1056,19 +1057,22 @@ public final class Vault {
         return a;
     }
 
+    /**
+     * Writes vault.json in the background: the pages are copied now (each page's list is replaced,
+     * never changed in place, so a shallow copy is enough) and turned into JSON on the writer thread.
+     */
     private static void save() {
-        try {
+        Map<String, List<Stored>> copy = new LinkedHashMap<>();
+        PAGES.forEach((k, v) -> {
+            if (!isBag(k)) {
+                copy.put(k, v);
+            }
+        });
+        Saver.mark(file(), () -> {
             JsonObject o = new JsonObject();
-            PAGES.forEach((k, v) -> {
-                if (!isBag(k)) {
-                    o.add(k, savedPage(v));
-                }
-            });
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), o.toString());
-        } catch (Exception e) {
-            System.out.println("[WynnLabs] could not save vault.json: " + e);
-        }
+            copy.forEach((k, v) -> o.add(k, savedPage(v)));
+            return o.toString();
+        });
     }
 
     /** /vault: every page with its items, verdicts and the clean-up list. */

@@ -11,6 +11,7 @@ import io.github.anilken.wynnlabs.core.L;
 import io.github.anilken.wynnlabs.core.PerCharacter;
 import io.github.anilken.wynnlabs.core.Profile;
 import io.github.anilken.wynnlabs.core.Rules;
+import io.github.anilken.wynnlabs.core.Saver;
 import io.github.anilken.wynnlabs.core.Settings;
 import io.github.anilken.wynnlabs.core.Words;
 import io.github.anilken.wynnlabs.game.ItemJson;
@@ -490,10 +491,8 @@ public final class Coach {
             return;                             // at most twice a minute
         }
         measuredSavedAt = now;
-        try {
-            Files.writeString(Profile.dir().resolve("measured.json"), m.toString());
-        } catch (Exception ignored) {
-        }
+        String text = m.toString();
+        Saver.mark(Profile.dir().resolve("measured.json"), () -> text);
     }
 
     // ---- mana coach ----
