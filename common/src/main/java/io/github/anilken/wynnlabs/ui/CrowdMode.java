@@ -95,6 +95,7 @@ public final class CrowdMode {
         on = wanted && !rest;
         if (!on || mc.level == null || mc.player == null) {
             bodies = Map.of();
+            LABELS.clear();
             return;
         }
         if (++ticks % 20 == 0) {
@@ -110,6 +111,14 @@ public final class CrowdMode {
             }
         }
         players = online;
+        LABELS.clear();                         // who is online may have changed: labels are read again
+        // the stacks' roots by block column, so a label finds the one under it without a scan of everything
+        Map<Long, java.util.List<Entity>> roots = new HashMap<>();
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof Display.ItemDisplay && e.getVehicle() == null) {
+                roots.computeIfAbsent(column(Math.floor(e.getX()), Math.floor(e.getZ())), k -> new java.util.ArrayList<>()).add(e);
+            }
+        }
         Map<Integer, Boolean> found = new HashMap<>();
         Map<Integer, Integer> sizes = new HashMap<>();
         java.util.Set<Integer> marked = new java.util.HashSet<>();
@@ -124,16 +133,16 @@ public final class CrowdMode {
             if (!(e instanceof Display.TextDisplay t)) {
                 continue;
             }
-            String text = t.getText().getString();
-            if (text.isBlank() || NUMBER.matcher(text).matches()) {
+            int kind = labelKind(t.getText());
+            if (kind == BLANK || kind == DAMAGE) {
                 continue;
             }
-            boolean hide = othersSummon(text);
+            boolean hide = kind == SUMMONS;
             // the label is made right after the stack: the entity before it is part of the stack
             Entity before = mc.level.getEntity(e.getId() - 1);
             Entity root = before instanceof Display ? root(before) : null;
             if (root == null || root.position().distanceToSqr(e.position()) > 9) {
-                root = nearestRoot(mc, e.position());
+                root = nearestRoot(roots, e.position());
             }
             if (root != null) {
                 found.merge(root.getId(), hide, Boolean::logicalAnd);
@@ -304,25 +313,54 @@ public final class CrowdMode {
         return r;
     }
 
-    /** The root display standing under a label (within a block, up to four below), else null. */
-    private static Entity nearestRoot(Minecraft mc, Vec3 label) {
+    /** A block column's key for the roots' index. */
+    static long column(double bx, double bz) {
+        return ((long) (int) bx << 32) ^ ((int) bz & 0xFFFFFFFFL);
+    }
+
+    /**
+     * The root display standing under a label (within a block, up to four below), else null. A
+     * block away at most, so only the label's column and the eight around it are looked at.
+     */
+    private static Entity nearestRoot(Map<Long, java.util.List<Entity>> roots, Vec3 label) {
         Entity best = null;
         double bestD = 1.0;
-        for (Entity e : mc.level.entitiesForRendering()) {
-            if (!(e instanceof Display.ItemDisplay) || e.getVehicle() != null) {
-                continue;
-            }
-            Vec3 p = e.position();
-            double dx = p.x - label.x;
-            double dz = p.z - label.z;
-            double dy = label.y - p.y;
-            double d = dx * dx + dz * dz;
-            if (d < bestD && dy > -0.5 && dy < 4.0) {
-                best = e;
-                bestD = d;
+        double cx = Math.floor(label.x);
+        double cz = Math.floor(label.z);
+        for (int ox = -1; ox <= 1; ox++) {
+            for (int oz = -1; oz <= 1; oz++) {
+                for (Entity e : roots.getOrDefault(column(cx + ox, cz + oz), java.util.List.of())) {
+                    Vec3 p = e.position();
+                    double dx = p.x - label.x;
+                    double dz = p.z - label.z;
+                    double dy = label.y - p.y;
+                    double d = dx * dx + dz * dz;
+                    if (d < bestD && dy > -0.5 && dy < 4.0) {
+                        best = e;
+                        bestD = d;
+                    }
+                }
             }
         }
         return best;
+    }
+
+    /** What a label says, for {@link #labelKind}. */
+    private static final int OTHER = 0;
+    private static final int BLANK = 1;
+    private static final int DAMAGE = 2;
+    private static final int SUMMONS = 3;
+    /** Each label text's kind, read once a tick (cleared by {@link #onTick}) rather than every frame. */
+    private static final Map<net.minecraft.network.chat.Component, Integer> LABELS = new java.util.IdentityHashMap<>();
+
+    private static int labelKind(net.minecraft.network.chat.Component c) {
+        Integer k = LABELS.get(c);
+        if (k == null) {
+            String text = c.getString();
+            k = text.isBlank() ? BLANK : NUMBER.matcher(text).matches() ? DAMAGE : othersSummon(text) ? SUMMONS : OTHER;
+            LABELS.put(c, k);
+        }
+        return k;
     }
 
     /** The player a summon label names ("Name's Puppet"), null for any other label. */
@@ -359,12 +397,12 @@ public final class CrowdMode {
             return a.getOwner() != mc.player && (radius == 0 || far(e, radius));
         }
         if (e instanceof Display.TextDisplay t) {
-            String text = t.getText().getString();
-            if (othersSummon(text)) {
+            int kind = labelKind(t.getText());
+            if (kind == SUMMONS) {
                 return true;
             }
             // a damage number away from you is someone else's
-            return NUMBER.matcher(text).matches() && !text.isBlank() && far(e, Math.max(radius, 4));
+            return kind == DAMAGE && far(e, Math.max(radius, 4));
         }
         if (e instanceof Display.ItemDisplay d) {
             Entity root = root(e);
