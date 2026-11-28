@@ -21,7 +21,7 @@ final class AboutKeys {
         {"key.wynnlabs.search", null, "wynnlabs.about.key_search"},
         {"key.wynnlabs.uses", null, "wynnlabs.about.key_uses"},
         {"key.wynnlabs.box_guide", null, "wynnlabs.about.key_box"},
-        {"shift:key.wynnlabs.roadmap", null, "wynnlabs.about.key_crowd"},
+        {"shift:key.wynnlabs.crowd", null, "wynnlabs.about.key_crowd"},
         {null, "1–9", "wynnlabs.about.key_tabs"},
         {null, "/", "wynnlabs.about.key_find"},
         {null, "Esc", "wynnlabs.about.key_back"}};

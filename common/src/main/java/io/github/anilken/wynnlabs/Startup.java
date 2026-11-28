@@ -210,14 +210,23 @@ public final class Startup {
         var roadmapKey = platform.registerKey(
                 new net.minecraft.client.KeyMapping("key.wynnlabs.roadmap",
                         com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_Y, category));
+        // crowd mode on or off: Shift with its own key (Y by default, the menu key's; rebindable)
+        var crowdKey = platform.registerKey(
+                new net.minecraft.client.KeyMapping("key.wynnlabs.crowd",
+                        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_Y, category));
         platform.onEndTick(client -> {
+            boolean shift = io.github.anilken.wynnlabs.ui.CrowdMode.shiftDown(client);
+            while (crowdKey.consumeClick()) {
+                if (shift && client.player != null && client.screen == null) {
+                    io.github.anilken.wynnlabs.ui.CrowdMode.flip(client);
+                }
+            }
             while (roadmapKey.consumeClick()) {
                 if (client.player == null || client.screen != null) {
                     continue;
                 }
-                // Shift with the menu key: crowd mode on or off instead
-                if (io.github.anilken.wynnlabs.ui.CrowdMode.shiftDown(client)) {
-                    io.github.anilken.wynnlabs.ui.CrowdMode.flip(client);
+                // Shift with the crowd key, when both are the same key, is crowd mode's
+                if (shift && crowdKey.same(roadmapKey)) {
                     continue;
                 }
                 client.setScreen(new RoadmapScreen());
