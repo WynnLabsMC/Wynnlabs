@@ -422,33 +422,9 @@ public final class Build {
         Damage.Result current = Damage.evaluate(armour(working), working.get("WEAPON"), assignedNow, level);
 
         // Coordinate ascent over the slots
-        Map<String, Damage.Piece> best = new LinkedHashMap<>(worn);
-        Eval bestEval = allocate(best, level, earned);
-        for (int pass = 0; pass < 3; pass++) {
-            boolean improved = false;
-            for (String slot : SLOTS) {
-                for (Damage.Piece c : cands.get(slot)) {
-                    if (c == best.get(slot) || usedElsewhere(best, slot, c)) {
-                        continue;
-                    }
-                    Map<String, Damage.Piece> trial = new LinkedHashMap<>(best);
-                    trial.put(slot, c);
-                    Eval e = allocate(trial, level, earned);
-                    // Swapping out something you wear must be worth it (rules.shopping.minGainPercent);
-                    // filling an empty slot only has to help
-                    double need = best.get(slot) == null ? 1.002
-                            : 1 + gainThreshold(best.get(slot), level) / 100.0;
-                    if (e != null && (bestEval == null || e.result().objective() > bestEval.result().objective() * need)) {
-                        best = trial;
-                        bestEval = e;
-                        improved = true;
-                    }
-                }
-            }
-            if (!improved) {
-                break;
-            }
-        }
+        Ascent first = ascend(worn, allocate(worn, level, earned), cands, level, t -> allocate(t, level, earned));
+        Map<String, Damage.Piece> best = first.best();
+        Eval bestEval = first.eval();
         // Two slots at once: pieces that only pay off together (shared requirements, a set,
         // two small gains that pass the threshold only as a pair). Bag items only, so it is cheap.
         if (bestEval != null) {
@@ -496,10 +472,14 @@ public final class Build {
         }
         double gainPct = current.objective() <= 0 ? 0 : (bestEval.result().objective() / current.objective() - 1) * 100;
         if (respec && gainPct < Rules.sub("shopping", "minGainPercent", 10) && !best.equals(worn)) {
-            Eval keep = wornBest;
-            best = new LinkedHashMap<>(worn);
             // the allocator can miss your own allocation (e.g. Def 8 only for Chained Pixels): then yours
-            bestEval = keep != null ? keep : new Eval(assignedNow.clone(), current);
+            Eval keep = wornBest != null ? wornBest : new Eval(assignedNow.clone(), current);
+            // without the reset: the swaps that keep every point you placed still count (a carried
+            // ring for an empty ring slot), instead of the whole plan going back to what you wear
+            int[] placed = assignedNow;
+            Ascent fit = ascend(worn, keep, cands, level, t -> keepingPoints(t, placed, level, earned));
+            best = fit.best();
+            bestEval = fit.eval();
         }
         // Never advise something weaker than what you wear with the points you placed: the allocator
         // can miss a hand-made allocation (Def 8 just for Chained Pixels), so yours wins then
@@ -509,6 +489,59 @@ public final class Build {
         }
         return new Plan(best, bestEval.allocation(), bestEval.result(), worn, assignedNow, current, earned, carried,
                 wornBest == null ? bestEval.allocation() : wornBest.allocation(), working, level, in.tree());
+    }
+
+    /** A set and its spread, as {@link #ascend} leaves them. */
+    private record Ascent(Map<String, Damage.Piece> best, Eval eval) {}
+
+    /**
+     * Coordinate ascent over the slots from {@code start}: one swap at a time, up to three passes,
+     * each set spread by {@code spread} (null: cannot be worn) and a swap taken when it gains enough. Swapping out
+     * something you wear must be worth it (rules.shopping.minGainPercent); filling an empty slot
+     * only has to help.
+     */
+    private static Ascent ascend(Map<String, Damage.Piece> start, Eval startEval, Map<String, List<Damage.Piece>> cands,
+            int level, java.util.function.Function<Map<String, Damage.Piece>, Eval> spread) {
+        Map<String, Damage.Piece> best = new LinkedHashMap<>(start);
+        Eval bestEval = startEval;
+        for (int pass = 0; pass < 3; pass++) {
+            boolean improved = false;
+            for (String slot : SLOTS) {
+                for (Damage.Piece c : cands.get(slot)) {
+                    if (c == best.get(slot) || usedElsewhere(best, slot, c)) {
+                        continue;
+                    }
+                    Map<String, Damage.Piece> trial = new LinkedHashMap<>(best);
+                    trial.put(slot, c);
+                    Eval e = spread.apply(trial);
+                    double need = best.get(slot) == null ? 1.002
+                            : 1 + gainThreshold(best.get(slot), level) / 100.0;
+                    if (e != null && (bestEval == null || e.result().objective() > bestEval.result().objective() * need)) {
+                        best = trial;
+                        bestEval = e;
+                        improved = true;
+                    }
+                }
+            }
+            if (!improved) {
+                break;
+            }
+        }
+        return new Ascent(best, bestEval);
+    }
+
+    /**
+     * {@link #allocate}'s spread for {@code build} that keeps every point already {@code placed}
+     * (no reset in town) and spreads only the free ones; null when the set needs more than that.
+     */
+    static Eval keepingPoints(Map<String, Damage.Piece> build, int[] placed, int level, int earned) {
+        Tomes.Tome base = Tomes.base();
+        int[] reqs = minPoints(build.values()).clone();
+        int[] floor = Tomes.plus(placed, base);
+        for (int i = 0; i < reqs.length; i++) {
+            reqs[i] = Math.max(reqs[i], floor[i]);
+        }
+        return greedy(build, reqs, base, level, earned);
     }
 
     private static boolean fitsClass(ItemView item, Klass cls) {
