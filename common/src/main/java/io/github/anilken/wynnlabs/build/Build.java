@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import io.github.anilken.wynnlabs.advice.AutoAdvice;
 import io.github.anilken.wynnlabs.core.L;
 import io.github.anilken.wynnlabs.core.Rules;
+import io.github.anilken.wynnlabs.core.Settings;
 import io.github.anilken.wynnlabs.game.GameState;
 import io.github.anilken.wynnlabs.game.ItemJson;
 import io.github.anilken.wynnlabs.game.MenuWatcher;
@@ -273,7 +274,9 @@ public final class Build {
         // a node bought changes the spells, their costs and the summons the plan is scored with
         // (TreeModel), so it counts as a rules change here
         return signature(stacks, counts, assigned, Wyn.level(),
-                Rules.version * 31 + java.util.Objects.hashCode(GameState.current().unlockedAbilities()));
+                Rules.version * 31 + java.util.Objects.hashCode(GameState.current().unlockedAbilities())
+                        // with bank gear in the search, a bank page read again counts as a change too
+                        + (Settings.on("buildBank") ? io.github.anilken.wynnlabs.market.Vault.version * 961 : 0));
     }
 
     /** The signature from plain values (tests call this). Null stands for an empty slot. */
@@ -365,6 +368,10 @@ public final class Build {
             }
         }
 
+        if (Settings.on("buildBank")) {
+            addBank(cands, worn, carried, level, cls, state);
+        }
+
         int[] assignedNow = new int[SkillKind.values().length];
         for (SkillKind s : SkillKind.values()) {
             assignedNow[s.ordinal()] = state.assigned(s);
@@ -387,6 +394,54 @@ public final class Build {
         TreeModel.Run tree = TreeModel.run();
         return new Inputs(level, cls, earned, worn, cands, carried, assignedNow, working,
                 tree == null ? null : tree.at(level));
+    }
+
+    /** Bank pieces looked at per slot type: the two-slot pass grows with the square of the candidates. */
+    private static final int BANK_PER_SLOT = 5;
+
+    /**
+     * Gear in the banks you can open from here (the account bank and this character's own, as far
+     * as their pages were seen) as candidates too: the best {@link #BANK_PER_SLOT} per slot type
+     * by their stats. On the game thread: a stored stack is rebuilt with the game's registries.
+     */
+    private static void addBank(Map<String, List<Damage.Piece>> cands, Map<String, Damage.Piece> worn,
+            java.util.Set<String> carried, int level, Klass cls, GameState state) {
+        record Scored(Damage.Piece piece, double score) {}
+        Map<Slot, List<Scored>> bySlot = new java.util.EnumMap<>(Slot.class);
+        for (io.github.anilken.wynnlabs.market.Vault.Group g : io.github.anilken.wynnlabs.market.Vault.groups()) {
+            if (!g.reachable()) {
+                continue;
+            }
+            for (io.github.anilken.wynnlabs.market.Vault.Stored st : g.places()) {
+                if (!st.gear() || !io.github.anilken.wynnlabs.market.Vault.reachable(st.page())) {
+                    continue;
+                }
+                ItemStack s = io.github.anilken.wynnlabs.market.Vault.stackOf(st);
+                Damage.Piece p = Damage.piece(s);
+                if (p == null || p.level() > level || carried.contains(p.key()) || worn.containsValue(p)) {
+                    continue;
+                }
+                var parsed = state.view(s);
+                if (parsed.isEmpty() || !parsed.get().isGear() || parsed.get().unidentified() || !fitsClass(parsed.get(), cls)) {
+                    continue;
+                }
+                bySlot.computeIfAbsent(p.type(), k -> new ArrayList<>()).add(new Scored(p, GearScore.score(parsed.get())));
+            }
+        }
+        bySlot.forEach((type, list) -> {
+            list.sort(java.util.Comparator.comparingDouble(Scored::score).reversed());
+            for (Scored sc : list.subList(0, Math.min(BANK_PER_SLOT, list.size()))) {
+                if (type == Slot.RING) {
+                    cands.get("RING1").add(sc.piece());
+                    cands.get("RING2").add(sc.piece());
+                } else {
+                    String slot = slotOf(type, 0);
+                    if (slot != null && cands.containsKey(slot)) {
+                        cands.get(slot).add(sc.piece());
+                    }
+                }
+            }
+        });
     }
 
     /** The plan from {@link #prepare}'s snapshot: the optimiser, safe off the game thread. */

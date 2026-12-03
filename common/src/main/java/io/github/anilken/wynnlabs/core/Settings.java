@@ -26,7 +26,7 @@ public final class Settings {
     public static final Map<String, String> DESC = new LinkedHashMap<>();
 
     static {
-        for (String k : new String[] {"itemAdvice", "adviceOnly", "altAdvice", "wornHint", "powderHint", "tooltipPrice", "boxPrices",
+        for (String k : new String[] {"itemAdvice", "adviceOnly", "altAdvice", "buildBank", "wornHint", "powderHint", "tooltipPrice", "boxPrices",
             "boxCompactTooltip", "gearCompactTooltip", "glowUpgrade", "glowShop", "chatUpgrade", "chatSkills", "chatLevelUp", "groundGlowShop", "chestBeams",
             "autoTree", "glowQuest", "priceApi", "dangerWarn", "sellSummary", "bankHint", "sourceHint",
             "survivalWarn", "healerAdvice", "deathCoach", "coachToasts", "dpsHud", "ridePanel", "powerupLabels", "rideRefresh", "sellGlow", "feederOverlay",
@@ -275,7 +275,7 @@ public final class Settings {
      * slot glows (they colour whole menus), and the one that asks the server for something
      * (rideRefresh), so a first run shows the mod's main work and the rest is a switch away.
      */
-    static final java.util.Set<String> OFF_BY_DEFAULT = java.util.Set.of("altAdvice", "priceApi",
+    static final java.util.Set<String> OFF_BY_DEFAULT = java.util.Set.of("altAdvice", "buildBank", "priceApi",
             "localApi", "apiWrite", "debug", "dpsHud", "ridePanel", "rideRefresh",
             "chatUpgrade", "coachToasts", "powderHint", "chestBeams", "gearCompactTooltip",
             "crowdMode", "marketFit", "glowUpgrade", "glowShop", "sellGlow", "glowQuest", "cannotWear", "miniQuests");

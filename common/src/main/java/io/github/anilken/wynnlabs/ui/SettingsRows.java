@@ -114,6 +114,7 @@ final class SettingsRows {
                 p.row("switch", "itemAdvice");
                 p.row("switch", "adviceOnly");
                 p.row("switch", "altAdvice");
+                p.row("switch", "buildBank");
                 p.row("switch", "sellSummary");
                 p.head("wynnlabs.settings.sec_tooltip");
                 p.row("multi", "extras");
