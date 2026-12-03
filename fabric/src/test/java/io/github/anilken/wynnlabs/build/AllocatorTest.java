@@ -163,4 +163,19 @@ class AllocatorTest {
         // points not known: no reset to tell
         assertFalse(Build.needsRespec(b, null, "BOOTS", dex, 40));
     }
+
+    @Test
+    void aSpreadKeepingPointsNeverTakesAPlacedPointBack() throws Exception {
+        FixtureState.load(Fixtures.root().resolve("shaman-44")).install("en");
+        Map<String, Damage.Piece> b = new LinkedHashMap<>();
+        b.put("RING1", piece("needs dex", Slot.RING, Map.of(SkillKind.DEXTERITY, 20), Map.of()));
+        int[] placed = new int[SkillKind.values().length];
+        placed[SkillKind.INTELLIGENCE.ordinal()] = 40;
+        Build.Eval e = Build.keepingPoints(b, placed, 49, 96);
+        assertNotNull(e);
+        assertTrue(e.allocation()[SkillKind.INTELLIGENCE.ordinal()] >= 40, java.util.Arrays.toString(e.allocation()));
+        assertTrue(e.allocation()[SkillKind.DEXTERITY.ordinal()] >= 20, java.util.Arrays.toString(e.allocation()));
+        placed[SkillKind.STRENGTH.ordinal()] = 60;           // 120 placed: more than the 96 earned
+        assertNull(Build.keepingPoints(b, placed, 49, 96));
+    }
 }
