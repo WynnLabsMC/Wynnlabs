@@ -364,6 +364,7 @@ public final class WynntilsItems {
             Wyn.markDown(Wyn.Feature.ITEMS, e.toString());   // a Wynntils without that call: told once
             return null;
         } catch (RuntimeException e) {
+            io.github.anilken.wynnlabs.core.Perf.failedOnce("item part", e);   // logged once, never shown
             return null;
         }
     }
@@ -401,6 +402,10 @@ public final class WynntilsItems {
             data = data(g.getItemInfo());
             GearInfo info = g.getItemInfo();
             rolled = part(() -> g.getItemInstance().map(gi -> rolled(g, info, gi)).orElse(null));
+            if (rolled == null && Boolean.TRUE.equals(part(() -> g.getItemInstance().isPresent()))) {
+                // identified, but its rolls could not be read: never advise identifying it
+                rolled = new ItemView.Rolled(List.of(), List.of(), 0, null, false, UNKNOWN_MARKS);
+            }
         } else if (item instanceof GearBoxItem b) {
             kind = ItemView.Kind.BOX;
             box = part(() -> new ItemView.Box(Slot.of(b.getGearType().name()), Tier.of(b.getGearTier().name()),
@@ -470,9 +475,15 @@ public final class WynntilsItems {
             StatRange r = possible == null || possible.range() == null ? null : range(possible);
             rolls.add(roll(v, r));
         }
+        // the shiny tracker and the checkmarks are extras: one that fails must not lose the rolls
+        Boolean shiny = part(() -> shiny(g, gi));
+        ItemView.Marks marks = part(() -> marks(g, gi));
         return new ItemView.Rolled(List.copyOf(rolls), powders(gi.powders()), gi.rerolls(),
-                gi.overallQuality().orElse(null), shiny(g, gi), marks(g, gi));
+                gi.overallQuality().orElse(null), Boolean.TRUE.equals(shiny), marks == null ? UNKNOWN_MARKS : marks);
     }
+
+    /** Checkmarks not read (an unread item, or a call that failed): unknown, and nothing marked as missing. */
+    private static final ItemView.Marks UNKNOWN_MARKS = new ItemView.Marks(false, true, Map.of(), true);
 
     // The shiny tracker: GearItem.getShinyStat() in every version we support (4.2.18 keeps it
     // only there); GearInstance.shinyStat() as well until 4.2.17.
