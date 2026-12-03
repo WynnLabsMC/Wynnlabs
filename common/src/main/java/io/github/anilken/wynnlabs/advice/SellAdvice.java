@@ -32,6 +32,10 @@ final class SellAdvice {
         if (restriction.equals("QUEST_ITEM")) {
             return new Advice.Entry(Verdict.KEEP, L.t("wynnlabs.auto.quest_item"));
         }
+        // the road map wears it at a level ahead: selling it or sending it to another character loses it
+        if (io.github.anilken.wynnlabs.build.roadmap.Roadmap.plans(gear.data().name())) {
+            return new Advice.Entry(Verdict.KEEP, L.t("wynnlabs.auto.roadmap_uses", why));
+        }
         // One of your other characters would wear it: keep it for them (bank is shared), when
         // the player asks for that ("Keep items for your other characters")
         String alt = Settings.on("altAdvice") ? Today.forAlt(gear.data()) : null;

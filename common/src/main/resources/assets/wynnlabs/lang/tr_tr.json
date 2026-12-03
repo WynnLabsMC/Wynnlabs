@@ -176,6 +176,7 @@
   "wynnlabs.auto.skill_gate_missing": "Skill puanı eksik: %s. Şehirde respec yap, sonra %s",
   "wynnlabs.auto.quest_item": "Quest item'ı: quest bitene kadar satma",
   "wynnlabs.auto.keep_for_alt": "%s, ama %s için iyi: hesap bankasına koy (karakter bankasına değil)",
+  "wynnlabs.auto.roadmap_uses": "%s, ama yol haritan bunu kullanıyor: sakla",
   "wynnlabs.auto.sell_untradable": "%s. Blacksmith'e sat (takas edilemez)",
   "wynnlabs.auto.sell_market_price": "%s. Trade Market'te sat, ~%s",
   "wynnlabs.auto.sell_blacksmith_market_price": "%s. Blacksmith'e sat (market ~%s)",

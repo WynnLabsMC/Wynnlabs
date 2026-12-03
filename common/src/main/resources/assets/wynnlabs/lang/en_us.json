@@ -176,6 +176,7 @@
   "wynnlabs.auto.skill_gate_missing": "Not enough skill points: %s. Respec in town, then %s",
   "wynnlabs.auto.quest_item": "Quest item: don't sell it until the quest is done",
   "wynnlabs.auto.keep_for_alt": "%s, but good for %s: stash it in the account bank (not the character bank)",
+  "wynnlabs.auto.roadmap_uses": "%s, but your road map uses it: keep it",
   "wynnlabs.auto.sell_untradable": "%s. Sell it to the Blacksmith (untradable)",
   "wynnlabs.auto.sell_market_price": "%s. Sell it on the Trade Market, ~%s",
   "wynnlabs.auto.sell_blacksmith_market_price": "%s. Sell it to the Blacksmith (market ~%s)",
