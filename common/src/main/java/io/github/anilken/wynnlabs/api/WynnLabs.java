@@ -395,8 +395,10 @@ public final class WynnLabs {
                     // (the last milestone when no level is given)
                     java.util.Map<String, String> q = query(ex);
                     int lv = Integer.parseInt(q.getOrDefault("level", String.valueOf(Roadmap.lastMilestone())));
+                    String slot = q.getOrDefault("slot", "RING").toUpperCase(java.util.Locale.ROOT);
+                    // both ring slots are one slot type: RING1 and RING2 answer as RING
                     io.github.anilken.wynnlabs.model.Slot sl = io.github.anilken.wynnlabs.model.Slot.valueOf(
-                            q.getOrDefault("slot", "RING").toUpperCase(java.util.Locale.ROOT));
+                            slot.startsWith("RING") ? "RING" : slot);
                     send(ex, 200, Roadmap.traceJson(lv, sl));
                 }
                 case "/screenshot" -> {
