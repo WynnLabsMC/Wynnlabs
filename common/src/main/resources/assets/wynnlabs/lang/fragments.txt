@@ -86,6 +86,8 @@ wynnlabs.road.trace_no_fit              after "skip: " in the road map trace
 wynnlabs.road.trace_held                after "skip: " in the road map trace
 wynnlabs.road.trace_no_alloc            after "skip: " in the road map trace
 wynnlabs.road.trace_window              after "skip: " in the road map trace
+wynnlabs.road.trace_worn                after "skip: " in the road map trace
+wynnlabs.road.trace_tier                after "skip: " in the road map trace
 wynnlabs.road.trace_off_skill           after "skip: " in the road map trace
 wynnlabs.road.trace_budget              after "skip: " in the road map trace
 wynnlabs.road.trace_above               after "skip: " in the road map trace

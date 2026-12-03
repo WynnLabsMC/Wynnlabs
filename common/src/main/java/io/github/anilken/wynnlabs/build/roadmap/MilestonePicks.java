@@ -405,7 +405,8 @@ final class MilestonePicks {
                     || info.requirements().level() < floor && !CandidateRules.lastOfItsKind(info, m, laterVersion)
                             && !CandidateRules.keepsLonger(info, m) && !held(info)
                     || badTiers.contains(info.tier().name())) {
-                RoadmapTrace.skip(m, t, info, "wynnlabs.road.trace_window");
+                RoadmapTrace.skip(m, t, info, wornNames.contains(lname) ? "wynnlabs.road.trace_worn"
+                        : badTiers.contains(info.tier().name()) ? "wynnlabs.road.trace_tier" : "wynnlabs.road.trace_window");
                 return;
             }
             // the weapon decides the element, so it is never thrown out for its skills
