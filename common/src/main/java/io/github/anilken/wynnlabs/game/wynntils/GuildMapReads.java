@@ -149,12 +149,14 @@ public final class GuildMapReads {
 
     /** A resource's ink, as the game's own colour for it. */
     private static int ink(GuildResource r) {
-        return switch (r) {
-            case EMERALDS -> 0x57D163;
-            case ORE -> 0xC9C9C9;
-            case WOOD -> 0xE0913E;
-            case FISH -> 0x56C8D8;
-            case CROPS -> 0xE3C93B;
+        // by name: Wynntils 4.2.21 renamed EMERALDS and CROPS to EMERALD and CROP
+        return switch (r.name()) {
+            case "EMERALDS", "EMERALD" -> 0x57D163;
+            case "ORE" -> 0xC9C9C9;
+            case "WOOD" -> 0xE0913E;
+            case "FISH" -> 0x56C8D8;
+            case "CROPS", "CROP" -> 0xE3C93B;
+            default -> 0xFFFFFF;
         };
     }
 }
