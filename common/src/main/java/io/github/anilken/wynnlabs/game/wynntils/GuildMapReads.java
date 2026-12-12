@@ -2,7 +2,6 @@ package io.github.anilken.wynnlabs.game.wynntils;
 
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.GuildResourceValues;
 import com.wynntils.services.map.pois.TerritoryPoi;
@@ -39,7 +38,7 @@ public final class GuildMapReads {
     /** The territories the game told us about (its advancements: holder, resources, defence). */
     static List<TerritoryPoi> pois() {
         try {
-            return Models.Territory.getTerritoryPoisFromAdvancement();
+            return Territories.pois();
         } catch (RuntimeException e) {
             return List.of();
         }
@@ -47,15 +46,11 @@ public final class GuildMapReads {
 
     /** A territory as the map's extras draw it. */
     static GuildMapLook.Territory of(TerritoryPoi p) {
-        TerritoryProfile prof = p.getTerritoryProfile();
-        TerritoryInfo info = p.isFakeTerritoryInfo() ? null : p.getTerritoryInfo();
-        String guild = info != null ? info.getGuildName() : prof == null ? "" : prof.getGuild();
-        String prefix = info != null ? info.getGuildPrefix() : prof == null ? "" : prof.getGuildPrefix();
-        int colour = 0xFFFFFF;
-        if (prof != null && prof.getGuildInfo() != null) {
-            colour = prof.getGuildInfo().color().map(c -> c.asInt() & 0xFFFFFF).orElse(colour);
-        }
-        long acquired = prof == null || prof.getAcquired() == null ? 0 : prof.getAcquired().toEpochMilli();
+        TerritoryInfo info = Territories.detailed(p) ? p.getTerritoryInfo() : null;
+        String guild = info != null ? Territories.guild(info) : Territories.guild(p);
+        String prefix = info != null ? info.getGuildPrefix() : Territories.prefix(p);
+        int colour = Territories.colour(p, 0xFFFFFF);
+        long acquired = Territories.acquired(p);
         List<GuildMapLook.Res> res = new ArrayList<>();
         String treasury = "";
         String defence = "";
@@ -81,7 +76,7 @@ public final class GuildMapReads {
             if (info.getTradingRoutes() != null) {
                 for (String n : info.getTradingRoutes()) {
                     TerritoryPoi o = neighbour(n);
-                    if (o != null && o.getTerritoryInfo() != null && guild != null && guild.equals(o.getTerritoryInfo().getGuildName())) {
+                    if (o != null && o.getTerritoryInfo() != null && guild != null && guild.equals(Territories.guild(o.getTerritoryInfo()))) {
                         routes++;
                     }
                 }
@@ -112,7 +107,7 @@ public final class GuildMapReads {
                     if (seen.add(n)) {
                         next.add(n);
                         TerritoryPoi o = neighbour(n);
-                        if (o != null && o.getTerritoryInfo() != null && guild.equals(o.getTerritoryInfo().getGuildName())) {
+                        if (o != null && o.getTerritoryInfo() != null && guild.equals(Territories.guild(o.getTerritoryInfo()))) {
                             count++;
                         }
                     }
@@ -146,7 +141,7 @@ public final class GuildMapReads {
 
     private static TerritoryPoi neighbour(String name) {
         try {
-            return Models.Territory.getTerritoryPoiFromAdvancement(name);
+            return Territories.poi(name);
         } catch (RuntimeException e) {
             return null;
         }
@@ -154,12 +149,14 @@ public final class GuildMapReads {
 
     /** A resource's ink, as the game's own colour for it. */
     private static int ink(GuildResource r) {
-        return switch (r) {
-            case EMERALDS -> 0x57D163;
-            case ORE -> 0xC9C9C9;
-            case WOOD -> 0xE0913E;
-            case FISH -> 0x56C8D8;
-            case CROPS -> 0xE3C93B;
+        // by name: Wynntils 4.2.21 renamed EMERALDS and CROPS to EMERALD and CROP
+        return switch (r.name()) {
+            case "EMERALDS", "EMERALD" -> 0x57D163;
+            case "ORE" -> 0xC9C9C9;
+            case "WOOD" -> 0xE0913E;
+            case "FISH" -> 0x56C8D8;
+            case "CROPS", "CROP" -> 0xE3C93B;
+            default -> 0xFFFFFF;
         };
     }
 }
