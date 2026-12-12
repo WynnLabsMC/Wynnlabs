@@ -5,7 +5,6 @@ import com.wynntils.features.map.GuildMapFeature;
 import com.wynntils.screens.maps.AbstractMapScreen;
 import com.wynntils.services.map.pois.Poi;
 import com.wynntils.services.map.pois.TerritoryPoi;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
@@ -128,7 +127,7 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
         List<float[]> flows = new ArrayList<>();
         if (panel.routes) {
             for (Poi p : shown) {
-                if (!(p instanceof TerritoryPoi t) || t.isFakeTerritoryInfo() || t.getTerritoryInfo() == null) {
+                if (!(p instanceof TerritoryPoi t) || !Territories.detailed(t)) {
                     continue;
                 }
                 float x = MapRenderer.getRenderX(p, mapCenterX, centerX, zoomRenderScale);
@@ -217,16 +216,16 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
 
     /** How much a territory's guild tag shrinks to fit inside its box at this zoom (1: no shrinking). */
     private float tagScale(TerritoryPoi t) {
-        TerritoryProfile prof = t.getTerritoryProfile();
-        if (prof == null) {
+        int[] b = Territories.bounds(t);
+        if (b == null) {
             return 1f;
         }
         String tag = t.getTerritoryInfo() != null && t.getTerritoryInfo().getGuildPrefix() != null
-                ? t.getTerritoryInfo().getGuildPrefix() : prof.getGuildPrefix();
+                ? t.getTerritoryInfo().getGuildPrefix() : Territories.prefix(t);
         if (tag == null || tag.isEmpty()) {
             return 1f;
         }
-        float box = Math.abs(prof.getEndX() - prof.getStartX()) * zoomRenderScale;
+        float box = Math.abs(b[2] - b[0]) * zoomRenderScale;
         return GuildMapLook.fit(box, net.minecraft.client.Minecraft.getInstance().font.width(tag), MIN_TAG);
     }
 
@@ -236,14 +235,14 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
         float top = renderY + renderedBorderYOffset;
         for (int i = 0; i < pois.size() && i < looks.size(); i++) {
             TerritoryPoi p = pois.get(i);
-            TerritoryProfile prof = p.getTerritoryProfile();
-            if (prof == null) {
+            int[] b = Territories.bounds(p);
+            if (b == null) {
                 continue;
             }
-            float x0 = MapRenderer.getRenderX(prof.getStartX(), mapCenterX, centerX, zoomRenderScale);
-            float x1 = MapRenderer.getRenderX(prof.getEndX(), mapCenterX, centerX, zoomRenderScale);
-            float z0 = MapRenderer.getRenderZ(prof.getStartZ(), mapCenterZ, centerZ, zoomRenderScale);
-            float z1 = MapRenderer.getRenderZ(prof.getEndZ(), mapCenterZ, centerZ, zoomRenderScale);
+            float x0 = MapRenderer.getRenderX(b[0], mapCenterX, centerX, zoomRenderScale);
+            float x1 = MapRenderer.getRenderX(b[2], mapCenterX, centerX, zoomRenderScale);
+            float z0 = MapRenderer.getRenderZ(b[1], mapCenterZ, centerZ, zoomRenderScale);
+            float z1 = MapRenderer.getRenderZ(b[3], mapCenterZ, centerZ, zoomRenderScale);
             if (Math.max(x0, x1) < left || Math.min(x0, x1) > left + mapWidth || Math.max(z0, z1) < top
                     || Math.min(z0, z1) > top + mapHeight) {
                 continue;
@@ -321,10 +320,10 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
      * height), the most Wynntils' zoom allows at either end.
      */
     private void focus(TerritoryPoi p) {
-        TerritoryProfile prof = p.getTerritoryProfile();
-        if (prof != null) {
-            float tw = Math.max(1, Math.abs(prof.getEndX() - prof.getStartX()));
-            float th = Math.max(1, Math.abs(prof.getEndZ() - prof.getStartZ()));
+        int[] b = Territories.bounds(p);
+        if (b != null) {
+            float tw = Math.max(1, Math.abs(b[2] - b[0]));
+            float th = Math.max(1, Math.abs(b[3] - b[1]));
             float want = Math.min(mapWidth / 6f / tw, mapHeight / 6f / th);
             int level = 1;
             for (int l = 1; l <= 100; l++) {

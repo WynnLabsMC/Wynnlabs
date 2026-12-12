@@ -4,7 +4,6 @@ import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.marker.MarkerModel;
 import com.wynntils.models.marker.UserWaypointMarkerProvider;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.utils.mc.type.Location;
 import io.github.anilken.wynnlabs.game.GameState;
 import io.github.anilken.wynnlabs.game.Wyn.Feature;
@@ -35,8 +34,7 @@ public final class WorldReads {
     /** The name of the territory at this position, or null. */
     public static String territoryAt(Position pos) {
         return guard(Feature.WORLD, () -> {
-            TerritoryProfile t = Models.Territory.getTerritoryProfileForPosition(pos);
-            return t == null ? null : t.getName();
+            return Territories.nameAt(pos);
         }, null);
     }
 
