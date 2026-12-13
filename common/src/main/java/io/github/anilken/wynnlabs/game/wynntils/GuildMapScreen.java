@@ -31,6 +31,7 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
     private static GuildMapPanel panel;
     private List<GuildMapLook.Territory> looks = List.of();
     private long lookedAt;
+    private java.util.Map<String, GuildMapLook.Territory> lookByName = java.util.Map.of();
     /** The picked guild's routes to its HQ: each territory's distance, worked out once a second. */
     private java.util.Map<String, Integer> hqDist;
     private String hqDistFor;
@@ -68,23 +69,25 @@ public final class GuildMapScreen extends AbstractMapScreen implements io.github
         List<TerritoryPoi> pois = GuildMapReads.pois();
         if (now - lookedAt > 1000 || looks.size() != pois.size()) {
             List<GuildMapLook.Territory> out = new ArrayList<>(pois.size());
+            java.util.Map<String, GuildMapLook.Territory> byName = new java.util.HashMap<>();
             for (TerritoryPoi p : pois) {
-                out.add(GuildMapReads.of(p));
+                GuildMapLook.Territory l = GuildMapReads.of(p);
+                out.add(l);
+                byName.put(p.getName(), l);
             }
             looks = out;
+            lookByName = byName;
             lookedAt = now;
         }
-        // a guild picked in the panel: only its territories on the map
-        List<TerritoryPoi> shown = pois;
-        List<GuildMapLook.Territory> shownLooks = looks;
-        if (panel.guild != null && looks.size() == pois.size()) {
-            shown = new ArrayList<>();
-            shownLooks = new ArrayList<>();
-            for (int i = 0; i < pois.size(); i++) {
-                if (panel.guild.equals(looks.get(i).guild())) {
-                    shown.add(pois.get(i));
-                    shownLooks.add(looks.get(i));
-                }
+        // matched by name, as the territory list comes back in a new order after each refresh;
+        // with a guild picked in the panel, only its territories are shown
+        List<TerritoryPoi> shown = new ArrayList<>(pois.size());
+        List<GuildMapLook.Territory> shownLooks = new ArrayList<>(pois.size());
+        for (TerritoryPoi p : pois) {
+            GuildMapLook.Territory l = lookByName.get(p.getName());
+            if (l != null && (panel.guild == null || panel.guild.equals(l.guild()))) {
+                shown.add(p);
+                shownLooks.add(l);
             }
         }
         boolean overPanel = panel.over(mapRight(), mapTop(), mapBottom(), mx, my);
